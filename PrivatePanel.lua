@@ -2151,4 +2151,14 @@ end
 	end)
 end)()
 
-VX.Refresh(PAGE) -- карточки модуля сразу получают тему и видимость
+-- ===== обновление интерфейса через мост: карточки получают тему, видимость и каскад появления =====
+do
+	local bridge = getgenv().VariableX
+	if bridge then
+		if bridge.Refresh then
+			bridge.Refresh("Private Panel")
+		elseif bridge.UpdateCards then
+			bridge.UpdateCards()
+		end
+	end
+end
