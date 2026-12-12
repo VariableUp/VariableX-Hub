@@ -6773,15 +6773,6 @@ end)()
 end)()
 -- =============================================================
 
--- ======== PRIVATE PANEL: вынесено в модуль PrivatePanel.lua (VariableUp/VariableX-Hub) ========
-task.spawn(function() -- local внутри функции: не занимает слот в главном чанке
-	local PRIVATE_URL = "https://raw." .. "githubusercontent.com/VariableUp/VariableX-Hub/main/PrivatePanel.lua"
-	local okGet, src = pcall(game.HttpGet, game, PRIVATE_URL)
-	if not okGet then
-		return warn("[VariableX] PrivatePanel: HttpGet failed: " .. tostring(src))
-	end
-	loadstring(src)()
-end)
 -- =============================================================
 
 -- ======== DASHBOARD (Category 1 > Dashboard) ========
@@ -8781,6 +8772,28 @@ for _, e in ipairs(navEntries) do
 end
 replayCards()
 fadeStrokes("window", true) -- обводка окна скрыта, пока меню закрыто
+
+-- ======== PRIVATE PANEL: модуль PrivatePanel.lua (VariableUp/VariableX-Hub) ========
+-- Грузится В САМОМ КОНЦЕ, когда мост, подвкладки (PAGE_TABS / makeTabSet) и сайдбар (selectNav) уже построены.
+task.spawn(function()
+	local PRIVATE_URL = "https://raw." .. "githubusercontent.com/VariableUp/VariableX-Hub/main/PrivatePanel.lua?t=" .. tostring(os.time()) -- ?t=: обход 5-минутного кэша GitHub
+	local okGet, src = pcall(game.HttpGet, game, PRIVATE_URL)
+	if not okGet or type(src) ~= "string" then
+		return warn("[VariableX] PrivatePanel HttpGet failed:", src)
+	end
+	local fn, compileErr = loadstring(src)
+	if not fn then
+		return warn("[VariableX] PrivatePanel syntax error:", compileErr)
+	end
+	local okRun, runErr = pcall(fn)
+	if not okRun then
+		return warn("[VariableX] PrivatePanel runtime error:", runErr)
+	end
+	if getgenv().VariableX and getgenv().VariableX.Refresh then
+		getgenv().VariableX.Refresh("Private Panel")
+	end
+end)
+
 
 ----------------------------------------------------------------------
 -- ЗАПУСК: единый лаунчер Variable X. Одно окно (420x350, перетаскивается за баннер):
