@@ -6774,7 +6774,14 @@ end)()
 -- =============================================================
 
 -- ======== PRIVATE PANEL: вынесено в модуль PrivatePanel.lua (VariableUp/VariableX-Hub) ========
-task.spawn(function() loadstring(game:HttpGet("https://raw.githubusercontent.com/VariableUp/VariableX-Hub/main/PrivatePanel.lua"))() end)
+task.spawn(function() -- local внутри функции: не занимает слот в главном чанке
+	local PRIVATE_URL = "https://raw." .. "githubusercontent.com/VariableUp/VariableX-Hub/main/PrivatePanel.lua"
+	local okGet, src = pcall(game.HttpGet, game, PRIVATE_URL)
+	if not okGet then
+		return warn("[VariableX] PrivatePanel: HttpGet failed: " .. tostring(src))
+	end
+	loadstring(src)()
+end)
 -- =============================================================
 
 -- ======== DASHBOARD (Category 1 > Dashboard) ========
